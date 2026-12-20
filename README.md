@@ -98,14 +98,16 @@ After the "S", the first parameter is the number of the PulseTrain that we are d
 
  - 0 = Voltage output
  - 1 = Current output
- - 2 = Output is disconnected
- - 3 = Output is grounded
+ - 2 = Output is not driven by this train
+ - 3 = Output is not driven by this train
+
+In modes 2 and 3 the train leaves that output as it was. If a level was set beforehand with `V` or `A`, it stays on for the whole train. To keep an output at zero during a train, set it to zero first (for example `M1,0` then `V1,0`).
 
 Our example command above was: 
    
     S0,0,1,2000,1000000; 100,0,150; -100,-100,200
    
-In this example, output 0 is generating a voltage output (mode 0), and output 1 is generating a current output (mode 1). To specify that a channel should not output anything during a pulse train, set the mode to 3 (ground).  
+In this example, output 0 is generating a voltage output (mode 0), and output 1 is generating a current output (mode 1). To leave a channel out of a pulse train, set its mode to 2 or 3 (see above: this does not change what that channel is already outputting).  
 
 The fourth parameter is the _period_ of the pulse train. In this example, pulses are delivered every 2000 us (2 ms).
 
@@ -124,10 +126,12 @@ To make a rising edge on input 1 trigger PulseTrain 2
 
 	R1,2
 	
-And finally, to make a falling edge on input 1 trigger PulseTrain 2:
+Triggers are on rising edges only.
+
+The final argument for the R command is optional and defaults to 0. Setting it to 1 (or giving a negative PulseTrain number) does not trigger a train: it turns that BNC into an *output* that goes high during pulse trains that use the matching output channel. For example
 
 	R1,2,1
 
-The final argument for the R command is optional, and defaults to 0 (rising edge).
+makes input 1 a sync output for output 1. Disconnect any trigger source from that BNC first, since the Stimjim now drives it.
 
 
